@@ -2,6 +2,13 @@
 
 Скрипт для подключения к чату по TCP/UPD.
 
+## Установка
+
+1. `git clone https://github.com/NeverDieOne/async_minechat.git`
+2. `python -m venv venv`
+3. `pip install -r requiremets`
+
+
 ## Пример запуска
 
 * Чтение чата:
@@ -30,7 +37,7 @@ python listen-minechat.py --host minechat.dvmn.org --port 5000 --file output.txt
 python write-minechat.py --host minechat.dvmn.org --port 5050 --text Hello
 ```
 
-#### <Опционально> `.env`
+## <Опционально> `.env`
 Так же можно создать файл `.env` и положить в него все необходимые аргументы.
 В таком случае передавать аргументы через командную строку не обязательно.
 

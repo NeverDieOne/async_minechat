@@ -2,8 +2,11 @@ import argparse
 import asyncio
 import logging
 import json
-from dotenv import load_dotenv
 import os
+
+from dotenv import load_dotenv
+
+from socket_context import open_connection
 
 
 def clean_string(string: str):
@@ -11,11 +14,6 @@ def clean_string(string: str):
 
 
 async def register(username, writer, reader):
-    print('Неизвестный токен. Проверьте его или зарегистрируйте заново.')
-
-    if not username:
-        username = input('Введи желаемый nickname: ')
-
     writer.write(f"{clean_string(username)}\n\n".encode())
     await writer.drain()
 
@@ -23,15 +21,11 @@ async def register(username, writer, reader):
     recieved_data = json.loads(await reader.readuntil(b'\n'))
     logging.info(recieved_data)
 
-    print(f'Запомни свой токен: {recieved_data["account_hash"]}')
     return recieved_data
 
 
 async def authorise(token, writer, reader):
     logging.info(await reader.readuntil(b'\n'))
-
-    if not token:
-        token = input('Введи token: ')
 
     writer.write(f"{clean_string(token)}\n".encode())
     await writer.drain()
@@ -41,31 +35,30 @@ async def authorise(token, writer, reader):
     return recieved_data
 
 
-async def submit_message(writer, message=None):
-    if not message:
-        message = input('>> ')
-
+async def submit_message(writer, message):
     writer.write(f"{clean_string(message)}\n\n".encode())
     await writer.drain()
 
 
 async def write_to_tcp_connection(arguments):
-    host = os.getenv('HOST') or arguments.host
-    port = os.getenv('WRITE_PORT') or arguments.port
-    message = arguments.text
-    token = os.getenv('TOKEN') or arguments.token
-    username = os.getenv('USERNAME') or arguments.username
+    async with open_connection(arguments.host, arguments.port) as connection:
+        reader, writer = connection
 
-    reader, writer = await asyncio.open_connection(host, port)
-    recieved_data = await authorise(token, writer, reader)
+        token = arguments.token or input('Введи token: ')
 
-    if not recieved_data:
-        recieved_data = await register(username, writer, reader)
+        recieved_data = await authorise(token, writer, reader)
 
-    await reader.readuntil(b'\n')
-    print(f'Добро пожаловать в чат {recieved_data["nickname"]}')
+        if not recieved_data:
+            print('Неизвестный токен. Регистрируем новый.')
+            username = arguments.username or input('Введи желаемый nickname: ')
+            recieved_data = await register(arguments.username, writer, reader)
+            print(f'Запомни свой токен: {recieved_data["account_hash"]}')
 
-    await submit_message(writer, message)
+        await reader.readuntil(b'\n')
+        print(f'Добро пожаловать в чат {recieved_data["nickname"]}')
+
+        message = arguments.text or input('>> ')
+        await submit_message(writer, message)
 
 
 if __name__ == '__main__':
@@ -74,11 +67,11 @@ if __name__ == '__main__':
     logging.basicConfig(level=logging.DEBUG)
 
     parser = argparse.ArgumentParser(description='Write messages to TCP connection')
-    parser.add_argument('--token', help='Token to connect')
+    parser.add_argument('--token', default=os.getenv('TOKEN'), help='Token to connect')
     parser.add_argument('--text', help='Text message to write in chat')
-    parser.add_argument('--host', help='Host to connection')
-    parser.add_argument('--port', help='Port to connection')
-    parser.add_argument('--username', help='Username to connect')
+    parser.add_argument('--host', default=os.getenv('HOST') or 'minechat.dvmn.org', help='Host to connection')
+    parser.add_argument('--port', default=os.getenv('WRITE_PORT') or 5050, help='Port to connection')
+    parser.add_argument('--username', default=os.getenv('USERNAME') or 'JustName', help='Username to connect')
     args = parser.parse_args()
 
     asyncio.run(write_to_tcp_connection(args))
