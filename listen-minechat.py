@@ -18,7 +18,7 @@ async def listen_tcp_connection(host, port, filename):
                 data = await reader.read(500)
                 time_now = datetime.datetime.now()
                 formated_time = time_now.strftime('%e.%m.%Y %H:%M:%S')
-                await file.write(f"[{formated_time}] {data.decode('Windows-1251')}")
+                await file.write(f"[{formated_time}] {data.decode()}")
                     
 
 if __name__ == '__main__':
