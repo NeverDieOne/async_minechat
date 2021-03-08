@@ -49,5 +49,9 @@ python write-minechat.py --host minechat.dvmn.org --port 5050 --text Hello
 `TOKEN`,
 `USERNAME`
 
+## Примечание
+
+Скрипт работает только на операционных системах Linux и MacOS.
+
 ## Цель проекта
 Код написан в образовательных целях на онлайн-курсе для веб-разработчиков [Devman](https://dvmn.org/modules)

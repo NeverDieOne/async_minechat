@@ -2,6 +2,7 @@ import asyncio
 import argparse
 import datetime
 import os
+import socket
 
 from dotenv import load_dotenv
 import aiofiles
@@ -9,16 +10,24 @@ import aiofiles
 from socket_context import open_connection
 
 
-async def listen_tcp_connection(host, port, filename):
-    async with open_connection(host, port) as connection:
-        reader, writer = connection
+async def get_message(reader):
+    data = await reader.readline()
+    time_now = datetime.datetime.now()
+    formated_time = time_now.strftime('%e.%m.%Y %H:%M:%S')
+    return f"[{formated_time}] {data.decode()}"
 
-        async with aiofiles.open(filename, mode='a') as file:
-            while True:
-                data = await reader.read(500)
-                time_now = datetime.datetime.now()
-                formated_time = time_now.strftime('%e.%m.%Y %H:%M:%S')
-                await file.write(f"[{formated_time}] {data.decode()}")
+
+async def listen_tcp_connection(host, port, filename):
+    while True:
+        try:
+            async with open_connection(host, port) as connection:
+                reader, writer = connection
+                async with aiofiles.open(filename, mode='a') as file:
+                    while True:
+                        message = await get_message(reader)
+                        await file.write(message)
+        except (TimeoutError, socket.gaierror):
+            await asyncio.sleep(10)
                     
 
 if __name__ == '__main__':
