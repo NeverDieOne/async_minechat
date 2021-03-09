@@ -67,11 +67,11 @@ if __name__ == '__main__':
     logging.basicConfig(level=logging.DEBUG)
 
     parser = argparse.ArgumentParser(description='Write messages to TCP connection')
-    parser.add_argument('--token', default=os.getenv('TOKEN'), help='Token to connect')
+    parser.add_argument('--token', default=os.getenv('MINECHAT_TOKEN'), help='Token to connect')
     parser.add_argument('--text', help='Text message to write in chat')
     parser.add_argument('--host', default=os.getenv('HOST') or 'minechat.dvmn.org', help='Host to connection')
     parser.add_argument('--port', default=os.getenv('WRITE_PORT') or 5050, help='Port to connection')
-    parser.add_argument('--username', default=os.getenv('USERNAME') or 'JustName', help='Username to connect')
+    parser.add_argument('--username', default=os.getenv('MINECHAT_USERNAME') or 'JustName', help='Username to connect')
     args = parser.parse_args()
 
     asyncio.run(write_to_tcp_connection(args))

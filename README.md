@@ -4,34 +4,37 @@
 
 ## Установка
 
-1. `git clone https://github.com/NeverDieOne/async_minechat.git`
-2. `python -m venv venv`
-3. `pip install -r requiremets`
-
+```bash
+>> git clone https://github.com/NeverDieOne/async_minechat.git
+>> cd async_minechat
+>> python -m venv venv
+>> source venv/bin/activate
+>> pip install -r requirements.txt
+```
 
 ## Пример запуска
 
-* Чтение чата:
+### Чтение чата:
 
-    Необходимые параметры:
-    * `host` - хост для подключения
-    * `port` - порт для подключения
-    * `file` - файл, в который будет выведен результат
+Необходимые параметры:
+* `host` - хост для подключения
+* `port` - порт для подключения
+* `file` - файл, в который будет выведен результат
 
 ```bash
 python listen-minechat.py --host minechat.dvmn.org --port 5000 --file output.txt
 ```
 
-* Отправка сообщения в чат:
+### Отправка сообщения в чат:
 
-    Необходимые параметры:
-    * `host` - хост для подключения
-    * `port` - порт для подключения
-    
-    Опциональные параметры:
-    * `token` - токен, необходимый для подключения
-    * `text` - сообщение, которое будет отправлено в чат
-    * `username` - никнейм для регистрации (указывается в отсутствии токена !!!)
+Необходимые параметры:
+* `host` - хост для подключения
+* `port` - порт для подключения
+
+Опциональные параметры:
+* `token` - токен, необходимый для подключения
+* `text` - сообщение, которое будет отправлено в чат
+* `username` - никнейм для регистрации (указывается в отсутствии токена !!!)
     
 ```bash
 python write-minechat.py --host minechat.dvmn.org --port 5050 --text Hello
@@ -42,12 +45,13 @@ python write-minechat.py --host minechat.dvmn.org --port 5050 --text Hello
 В таком случае передавать аргументы через командную строку не обязательно.
 
 Возможные переменные `.env`:
+
 `HOST`,
 `LISTEN_PORT`,
 `WRITE_PORT`,
-`FILE`,
-`TOKEN`,
-`USERNAME`
+`OUTPUT_FILE`,
+`MINECHAT_TOKEN`,
+`MINECHAT_USERNAME`
 
 ## Примечание
 

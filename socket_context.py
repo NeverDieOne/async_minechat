@@ -3,6 +3,8 @@ import asyncio
 import socket
 import platform
 
+from exceptions import UnavailableOS
+
 
 def set_keepalive_linux(sock, after_idle_sec=1, interval_sec=3, max_fails=5):
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
@@ -30,7 +32,7 @@ async def open_connection(host, port):
     elif os_name == 'Darwin':
         set_keepalive_osx(sock, 1, 1)
     else:
-        raise Exception('Script works only on Linux/MacOS')
+        raise UnavailableOS('Script works only on Linux/MacOS')
     
     reader, writer = await asyncio.open_connection(sock=sock)
     
@@ -38,3 +40,4 @@ async def open_connection(host, port):
         yield reader, writer
     finally:
         writer.close()
+        await writer.wait_closed()
